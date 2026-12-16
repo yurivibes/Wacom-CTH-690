@@ -33,7 +33,9 @@ Command line: `xcodebuild -scheme IntuosDriver -destination 'platform=macOS' tes
 - Map to display: all displays or one; *Keep display proportions* uses only the part of the tablet matching the
   display's aspect ratio.
 - Pressure feel: Soft / Normal / Firm (pressure curve exponent 0.6 / 1.0 / 1.6).
-- Pen buttons and the 4 ExpressKeys: click, right/middle click, undo, redo, zoom, or hold a modifier.
+- Pen buttons and the 4 ExpressKeys: click, right/middle click, undo, redo, zoom, hold a modifier, or
+  **Record shortcut…**: press any key combination (e.g. B, Space, ⇧⌘S); Esc cancels. The key is held down for as
+  long as the button is, so Space-to-pan style keys work. The last recorded shortcut stays in the submenu.
   Defaults: lower button = right click, upper = middle click, keys 1–4 = undo, redo, zoom out, zoom in.
   ExpressKey numbers follow the report bits (1 = 0x01 … 4 = 0x08); remap if the physical order differs.
 

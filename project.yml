@@ -31,6 +31,7 @@ targets:
     sources:
       - path: IntuosDriverTests
       - path: IntuosDriver/Driver/WacomProtocol.swift
+      - path: IntuosDriver/Driver/Shortcut.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.local.IntuosDriverTests

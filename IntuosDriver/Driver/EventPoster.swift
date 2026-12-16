@@ -117,7 +117,7 @@ final class EventPoster {
     private func setButton(_ index: Int, pressed: Bool, state: inout Bool) {
         guard pressed != state else { return }
         state = pressed
-        perform(settings.action(index), pressed: pressed)
+        perform(index, pressed: pressed)
     }
 
     private func releaseButtons() {
@@ -129,12 +129,12 @@ final class EventPoster {
         let changed = buttons ^ padState
         padState = buttons
         for bit in 0..<4 where changed & (1 << bit) != 0 {
-            perform(settings.action(2 + bit), pressed: buttons & (1 << bit) != 0)
+            perform(2 + bit, pressed: buttons & (1 << bit) != 0)
         }
     }
 
-    private func perform(_ action: ButtonAction, pressed: Bool) {
-        switch action {
+    private func perform(_ index: Int, pressed: Bool) {
+        switch settings.action(index) {
         case .none: break
         case .leftClick: click(.left, down: pressed)
         case .rightClick: click(.right, down: pressed)
@@ -147,6 +147,10 @@ final class EventPoster {
         case .modifierOption: modifier(.maskAlternate, keyCode: 58, pressed)
         case .modifierCommand: modifier(.maskCommand, keyCode: 55, pressed)
         case .modifierControl: modifier(.maskControl, keyCode: 59, pressed)
+        case .custom:
+            // Key down while the button is held, key up on release, so held keys (Space to pan, B for a
+            // temporary brush) behave like the keyboard.
+            if let sc = settings.shortcut(index) { keyEvent(sc.keyCode, sc.flags, down: pressed) }
         }
     }
 
@@ -161,11 +165,14 @@ final class EventPoster {
     }
 
     private func key(_ code: CGKeyCode, _ flags: CGEventFlags) {
-        for down in [true, false] {
-            let e = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down)
-            e?.flags = flags.union(heldModifiers)
-            e?.post(tap: .cghidEventTap)
-        }
+        keyEvent(code, flags, down: true)
+        keyEvent(code, flags, down: false)
+    }
+
+    private func keyEvent(_ code: CGKeyCode, _ flags: CGEventFlags, down: Bool) {
+        let e = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down)
+        e?.flags = flags.union(heldModifiers)
+        e?.post(tap: .cghidEventTap)
     }
 
     private func modifier(_ flag: CGEventFlags, keyCode: CGKeyCode, _ pressed: Bool) {

@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let settings = Settings.shared
     private var statusItem: NSStatusItem!
     private var trusted = false
+    private let recorder = ShortcutRecorder()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -73,11 +74,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
         for i in 0..<Settings.buttonKeys.count {
-            let b = NSMenuItem(title: "\(Settings.buttonTitles[i]): \(settings.action(i).title)", action: nil, keyEquivalent: "")
+            let b = NSMenuItem(title: "\(Settings.buttonTitles[i]): \(settings.actionTitle(i))", action: nil, keyEquivalent: "")
             let sm = NSMenu()
-            for (j, a) in ButtonAction.allCases.enumerated() {
+            for (j, a) in ButtonAction.allCases.enumerated() where a != .custom {
                 sm.addItem(item(a.title, #selector(pickAction(_:)), tag: i * 100 + j, on: settings.action(i) == a))
             }
+            sm.addItem(.separator())
+            if let sc = settings.shortcut(i) {
+                let j = ButtonAction.allCases.firstIndex(of: .custom)!
+                sm.addItem(item("Shortcut \(sc.displayString)", #selector(pickAction(_:)), tag: i * 100 + j, on: settings.action(i) == .custom))
+            }
+            sm.addItem(item("Record shortcut…", #selector(recordShortcut(_:)), tag: i))
             b.submenu = sm; menu.addItem(b)
         }
         menu.addItem(.separator())
@@ -99,6 +106,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func toggleAspect() { settings.keepAspect.toggle() }
     @objc private func pickCurve(_ s: NSMenuItem) { settings.pressureCurve = Double(s.tag) / 10 }
     @objc private func pickAction(_ s: NSMenuItem) { settings.setAction(ButtonAction.allCases[s.tag % 100], s.tag / 100) }
+    @objc private func recordShortcut(_ s: NSMenuItem) {
+        let index = s.tag
+        recorder.record(for: Settings.buttonTitles[index]) { [weak self] shortcut in
+            if let shortcut { self?.settings.setShortcut(shortcut, index) }
+        }
+    }
     @objc private func toggleLogin() {
         do {
             if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister() }

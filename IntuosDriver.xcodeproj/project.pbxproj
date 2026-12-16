@@ -7,12 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		204290BFE5D413AF6A624A4C /* ShortcutRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97836FBF812436DDBBF1CEEE /* ShortcutRecorder.swift */; };
 		205F9EA0DFD33F7E52CC6358 /* TabletDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 432E8B1AA0B8C199DEB54E40 /* TabletDevice.swift */; };
+		296A098CEF4C5D3A8206DA25 /* Shortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7138ABC12164C14A756107F /* Shortcut.swift */; };
 		37222E923012D56A202917EB /* EventPoster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 812A290124ABD0EA15950333 /* EventPoster.swift */; };
 		4FED6F0BBD5E2B1BBEC8FC12 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3897CC8C7E62FF3F868D334C /* Settings.swift */; };
 		53C8E054D726B56D59912450 /* WacomProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6E6AAEC40CC5135046A3F56 /* WacomProtocol.swift */; };
+		86C43941D50634F655E5A971 /* ShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E28341279B4EBA2A45B5F1E4 /* ShortcutTests.swift */; };
 		8EE51C2AF4F7A5F0A09D5C6B /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07BB0E113F01F359D573B224 /* main.swift */; };
 		93733C7471486EC501262445 /* WacomProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6E6AAEC40CC5135046A3F56 /* WacomProtocol.swift */; };
+		A8C819817E50199F07BEE527 /* Shortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7138ABC12164C14A756107F /* Shortcut.swift */; };
 		AE7E3C8B95A0CBE84B3D6AC6 /* WacomProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AC8FD8A2FF6A9396814B699 /* WacomProtocolTests.swift */; };
 		EE38801894EA588B59FB414D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB932EAF0676EACB8D46D457 /* AppDelegate.swift */; };
 /* End PBXBuildFile section */
@@ -25,9 +29,12 @@
 		5E523795716FBF33841C11D4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6AC8FD8A2FF6A9396814B699 /* WacomProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WacomProtocolTests.swift; sourceTree = "<group>"; };
 		812A290124ABD0EA15950333 /* EventPoster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventPoster.swift; sourceTree = "<group>"; };
+		97836FBF812436DDBBF1CEEE /* ShortcutRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutRecorder.swift; sourceTree = "<group>"; };
 		B248C6040D1A2D305BAF2FB6 /* IntuosDriverTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = IntuosDriverTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C7138ABC12164C14A756107F /* Shortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shortcut.swift; sourceTree = "<group>"; };
 		D6E6AAEC40CC5135046A3F56 /* WacomProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WacomProtocol.swift; sourceTree = "<group>"; };
 		DB932EAF0676EACB8D46D457 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		E28341279B4EBA2A45B5F1E4 /* ShortcutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutTests.swift; sourceTree = "<group>"; };
 		E56D63109D9C5A1900810332 /* IntuosDriver.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = IntuosDriver.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -66,6 +73,7 @@
 			children = (
 				DB932EAF0676EACB8D46D457 /* AppDelegate.swift */,
 				07BB0E113F01F359D573B224 /* main.swift */,
+				97836FBF812436DDBBF1CEEE /* ShortcutRecorder.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -75,6 +83,7 @@
 			children = (
 				812A290124ABD0EA15950333 /* EventPoster.swift */,
 				3897CC8C7E62FF3F868D334C /* Settings.swift */,
+				C7138ABC12164C14A756107F /* Shortcut.swift */,
 				432E8B1AA0B8C199DEB54E40 /* TabletDevice.swift */,
 				D6E6AAEC40CC5135046A3F56 /* WacomProtocol.swift */,
 			);
@@ -84,6 +93,7 @@
 		E2AB841D2C267761E67CE513 /* IntuosDriverTests */ = {
 			isa = PBXGroup;
 			children = (
+				E28341279B4EBA2A45B5F1E4 /* ShortcutTests.swift */,
 				6AC8FD8A2FF6A9396814B699 /* WacomProtocolTests.swift */,
 			);
 			path = IntuosDriverTests;
@@ -170,6 +180,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A8C819817E50199F07BEE527 /* Shortcut.swift in Sources */,
+				86C43941D50634F655E5A971 /* ShortcutTests.swift in Sources */,
 				93733C7471486EC501262445 /* WacomProtocol.swift in Sources */,
 				AE7E3C8B95A0CBE84B3D6AC6 /* WacomProtocolTests.swift in Sources */,
 			);
@@ -182,6 +194,8 @@
 				EE38801894EA588B59FB414D /* AppDelegate.swift in Sources */,
 				37222E923012D56A202917EB /* EventPoster.swift in Sources */,
 				4FED6F0BBD5E2B1BBEC8FC12 /* Settings.swift in Sources */,
+				296A098CEF4C5D3A8206DA25 /* Shortcut.swift in Sources */,
+				204290BFE5D413AF6A624A4C /* ShortcutRecorder.swift in Sources */,
 				205F9EA0DFD33F7E52CC6358 /* TabletDevice.swift in Sources */,
 				53C8E054D726B56D59912450 /* WacomProtocol.swift in Sources */,
 				8EE51C2AF4F7A5F0A09D5C6B /* main.swift in Sources */,

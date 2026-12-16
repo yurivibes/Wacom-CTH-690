@@ -5,6 +5,8 @@ import CoreGraphics
 enum ButtonAction: String, CaseIterable {
     case none, leftClick, rightClick, middleClick
     case undo, redo, zoomIn, zoomOut, modifierShift, modifierOption, modifierCommand, modifierControl
+    /// A key combination the user recorded; stored separately per button (see Settings.shortcut).
+    case custom
 
     var title: String {
         switch self {
@@ -20,6 +22,7 @@ enum ButtonAction: String, CaseIterable {
         case .modifierOption: return "Hold ⌥ Option"
         case .modifierCommand: return "Hold ⌘ Command"
         case .modifierControl: return "Hold ⌃ Control"
+        case .custom: return "Shortcut"
         }
     }
 }
@@ -58,4 +61,20 @@ final class Settings {
         d.string(forKey: Self.buttonKeys[index]).flatMap(ButtonAction.init(rawValue:)) ?? Self.buttonDefaults[index]
     }
     func setAction(_ a: ButtonAction, _ index: Int) { d.set(a.rawValue, forKey: Self.buttonKeys[index]) }
+
+    /// The recorded shortcut for a button (used when its action is .custom).
+    func shortcut(_ index: Int) -> Shortcut? {
+        d.data(forKey: Self.buttonKeys[index] + ".shortcut").flatMap { try? JSONDecoder().decode(Shortcut.self, from: $0) }
+    }
+    func setShortcut(_ s: Shortcut, _ index: Int) {
+        d.set(try? JSONEncoder().encode(s), forKey: Self.buttonKeys[index] + ".shortcut")
+        setAction(.custom, index)
+    }
+
+    /// Menu text for a button's current setting, e.g. "Undo (⌘Z)" or "⇧⌘S".
+    func actionTitle(_ index: Int) -> String {
+        let a = action(index)
+        if a == .custom { return shortcut(index)?.displayString ?? "Shortcut (not recorded)" }
+        return a.title
+    }
 }
