@@ -1,0 +1,45 @@
+name: IntuosDriver
+options:
+  bundleIdPrefix: dev.local
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Set your own Apple team here (or in Xcode: target > Signing & Capabilities).
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+targets:
+  IntuosDriver:
+    type: application
+    platform: macOS
+    sources:
+      - path: IntuosDriver
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.local.IntuosDriver
+        INFOPLIST_FILE: IntuosDriver/Info.plist
+        CODE_SIGN_ENTITLEMENTS: IntuosDriver/IntuosDriver.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
+        GENERATE_INFOPLIST_FILE: NO
+  IntuosDriverTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: IntuosDriverTests
+      - path: IntuosDriver/Driver/WacomProtocol.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.local.IntuosDriverTests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  IntuosDriver:
+    build:
+      targets:
+        IntuosDriver: all
+        IntuosDriverTests: [test]
+    test:
+      targets: [IntuosDriverTests]
