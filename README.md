@@ -1,62 +1,84 @@
-# Intuos Driver (CTH-690)
+# Wacom-CTH-690
 
-A small user-space driver for the **Wacom Intuos Art M (CTH-690, USB 056a:033e)** on macOS 13 and later,
-including macOS 27. Wacom stopped supporting this tablet after driver 6.4.10 (macOS 12–15).
+A macOS driver for the **Wacom Intuos Art M (model CTH-690, USB `056a:033e`)** that works on macOS 13 and later,
+including macOS 27.
 
-It does not modify Wacom's driver, and it has no kernel or system extension. It is a normal menu bar app that:
+Wacom's last driver for this tablet is 6.4.10, which supports macOS 12–15 only. Patching that driver is not an option:
+any change breaks Wacom's signature, and macOS only loads an unsigned driver with System Integrity Protection turned off.
+This project is a new driver written from scratch. It runs entirely in user space as a small menu bar app, with no
+kernel extension, no system extension and no SIP changes. You build and sign it yourself in Xcode.
 
-1. opens the tablet's pen interface (vendor usage page `0xFF0D`) with IOKit HID and writes feature report `02 02`,
-   which switches the tablet from mouse emulation to full Wacom mode (absolute position, 2048 pressure levels);
-2. decodes the raw pen and ExpressKey reports (`IntuosDriver/Driver/WacomProtocol.swift`);
-3. posts macOS **tablet** events (`CGEvent` tablet proximity + tablet-point mouse events with pressure), so drawing
-   apps (Photoshop, Krita, Procreate Dreams, Affinity, Pixelmator…) see a pressure-sensitive pen, not a mouse.
+## Features
 
-## Build, sign, run
+- Absolute pen positioning with 2048 pressure levels, delivered as real macOS **tablet events**, so drawing apps
+  (Photoshop, Krita, Affinity, Pixelmator, Procreate Dreams, …) see a pressure-sensitive pen, not a mouse.
+- Eraser end recognised (for pens that have one).
+- Two pen side buttons and four ExpressKeys, each mappable to: click, right click, middle click, undo, redo, zoom in,
+  zoom out, hold a modifier, or **any recorded key shortcut** (held for as long as the button is held, so
+  Space-to-pan works).
+- Map the tablet to all displays or one display, optionally keeping the display's proportions.
+- Pressure feel: soft, normal or firm.
+- Hot-plug, and re-initialisation after the Mac wakes from sleep.
+- Optional start at login.
+
+## Requirements
+
+- macOS 13 or later (tested on macOS 27.2.1, Apple silicon).
+- Xcode 15 or later and an Apple ID (a free Personal Team is enough to sign for your own Mac).
+- Uninstall Wacom's old driver first if it is installed; otherwise both try to drive the tablet.
+
+## Build, sign and run
 
 1. Open `IntuosDriver.xcodeproj` in Xcode.
-2. Target **IntuosDriver → Signing & Capabilities**: pick your Team (Automatic signing). Do the same for
-   **IntuosDriverTests** if you run the tests.
-3. Product → Run (⌘R). A pencil icon appears in the menu bar.
-4. macOS asks for **Accessibility** access (System Settings → Privacy & Security → Accessibility). Turn on
-   *IntuosDriver*. This is needed to move the cursor and send clicks. Re-signing with another identity makes macOS
-   ask again (the permission is tied to the signature).
-5. Optional: menu → *Start at login*.
+2. Select the **IntuosDriver** target → **Signing & Capabilities** and choose your Team (Automatic signing).
+   Do the same for **IntuosDriverTests** if you want to run the tests.
+3. **Product → Run** (⌘R). A pencil icon appears in the menu bar.
+4. When macOS asks, enable **IntuosDriver** in System Settings → Privacy & Security → **Accessibility**. This is
+   required to move the pointer and send clicks and keys. The permission is tied to the code signature: if you sign
+   again with a different identity, macOS asks again.
+5. Optional: menu → **Start at login**.
 
-To regenerate the project after editing `project.yml`: `brew install xcodegen && xcodegen`.
+To keep a standalone copy, use **Product → Archive → Distribute App → Copy App** and move the app to `/Applications`.
 
-Command line: `xcodebuild -scheme IntuosDriver -destination 'platform=macOS' test` runs the protocol tests;
-`xcodebuild -scheme IntuosDriver -configuration Release build` builds the app (add your team with
-`DEVELOPMENT_TEAM=XXXXXXXXXX`).
+The menu bar icon shows the state: a pencil tip when the tablet is connected, a crossed-out pencil when it is not, and
+a warning triangle while Accessibility access is missing.
 
 ## Menu
 
-- Map to display: all displays or one; *Keep display proportions* uses only the part of the tablet matching the
-  display's aspect ratio.
-- Pressure feel: Soft / Normal / Firm (pressure curve exponent 0.6 / 1.0 / 1.6).
-- Pen buttons and the 4 ExpressKeys: click, right/middle click, undo, redo, zoom, hold a modifier, or
-  **Record shortcut…**: press any key combination (e.g. B, Space, ⇧⌘S); Esc cancels. The key is held down for as
-  long as the button is, so Space-to-pan style keys work. The last recorded shortcut stays in the submenu.
-  Defaults: lower button = right click, upper = middle click, keys 1–4 = undo, redo, zoom out, zoom in.
-  ExpressKey numbers follow the report bits (1 = 0x01 … 4 = 0x08); remap if the physical order differs.
-
-## Not supported (yet)
-
-- Finger touch (the CTH model's touch surface).
-- Other tablets. `WacomProtocol.productIDs` lists the accepted product IDs. The other 2015 Intuos models
-  (CTL-490/CTH-490/CTL-690: 0x033B/0x033C/0x033D) probably use the same pen packets but are untested.
-
-If Wacom's old driver is still installed, uninstall it first, or both will try to drive the tablet.
-
-## Protocol notes
-
-Measured on this tablet (pen LP-190, tool ID 0x8E2), cross-checked with the Linux kernel's `wacom_wac.c`
-(feature entry 0x33E, type INTUOSHT2). No code was copied from it.
-
-| Report | Meaning |
+| Item | What it does |
 |---|---|
-| `10 c2 ..` (byte1 & 0xFC = 0xC0) | pen enters proximity; tool ID / serial in bytes 2–8; tool ID bit 3 = eraser |
-| `10 20 ..` | in range, no coordinates |
-| `10 80 ..` | leaves proximity |
-| `10 e0/e1/a0 ..` | sample: X = BE16(b2,b3)<<1 \| b9 bit1, Y = BE16(b4,b5)<<1 \| b9 bit0, pressure = b6<<3 \| (b7&0xC0)>>5 \| b1 bit0; b1 bit1/bit2 = side buttons; range 21600 × 13500, pressure 0–2047 |
-| `c0 ..` | status report (ignored) |
-| `02 01 80 KK ..` (interface 0xFF00) | ExpressKeys, KK bits 0–3 |
+| Map to display | All displays together, or a single display |
+| Keep display proportions | Uses only the part of the tablet that matches the display's aspect ratio |
+| Pressure feel | Soft / Normal / Firm (pressure curve exponent 0.6 / 1.0 / 1.6) |
+| Pen lower / upper button, ExpressKey 1–4 | Choose an action, or **Record shortcut…** and press any key combination (Esc cancels) |
+| Start at login | Registers the app as a login item |
+
+Default mapping: lower button = right click, upper button = middle click, ExpressKeys 1–4 = undo, redo, zoom out,
+zoom in. ExpressKey numbers follow the bits the tablet reports (1 = `0x01` … 4 = `0x08`).
+
+## Command line
+
+```sh
+xcodebuild -scheme IntuosDriver -destination 'platform=macOS' -derivedDataPath build build-for-testing
+xcrun xctest build/Build/Products/Debug/IntuosDriverTests.xctest
+xcodebuild -scheme IntuosDriver -configuration Release -derivedDataPath build DEVELOPMENT_TEAM=<your team id> build
+```
+
+The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen). After
+editing `project.yml`, run `xcodegen` and commit both files.
+
+## Limitations
+
+- Finger touch on the tablet surface is not supported.
+- Only the CTH-690 (`0x033E`) has been tested. The other 2015 Intuos models (CTL-490, CTH-490, CTL-690:
+  `0x033B`/`0x033C`/`0x033D`) probably use the same pen packets; to try one, add its product ID to
+  `WacomProtocol.productIDs`.
+
+## Documentation
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): how the driver is built, the data flow and the tablet protocol.
+- [AGENTS.md](AGENTS.md): working on the code: setup, tests, conventions, and how to capture data from a tablet.
+
+## Disclaimer
+
+Unofficial project, not affiliated with or endorsed by Wacom. "Wacom" and "Intuos" are trademarks of Wacom Co., Ltd.
