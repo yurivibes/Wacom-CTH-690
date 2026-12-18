@@ -38,7 +38,9 @@ kernel extension, no system extension and no SIP changes. You build and sign it 
    again with a different identity, macOS asks again.
 5. Optional: menu → **Start at login**.
 
-To keep a standalone copy, use **Product → Archive → Distribute App → Copy App** and move the app to `/Applications`.
+To keep a standalone copy, build it with the script below (or **Product → Archive → Distribute App → Copy App**) and
+move the app to `/Applications`. Don't run the copy in Xcode's DerivedData folder outside Xcode: see
+[Standalone build](#standalone-build).
 
 The menu bar icon shows the state: a pencil tip when the tablet is connected, a crossed-out pencil when it is not, and
 a warning triangle while Accessibility access is missing.
@@ -63,6 +65,24 @@ xcodebuild -scheme IntuosDriver -destination 'platform=macOS' -derivedDataPath b
 xcrun xctest build/Build/Products/Debug/IntuosDriverTests.xctest
 xcodebuild -scheme IntuosDriver -configuration Release -derivedDataPath build DEVELOPMENT_TEAM=<your team id> build
 ```
+
+### Standalone build
+
+```sh
+DEVELOPMENT_TEAM=<your team id> scripts/build-app.sh          # signed Release build, copied to ./IntuosDriver.app
+DEVELOPMENT_TEAM=<your team id> scripts/build-app.sh --run    # same, then quit the running driver and launch it
+scripts/build-app.sh --debug                                   # Debug configuration instead of Release
+```
+
+`DEVELOPMENT_TEAM` can be left out if you chose a team in Xcode. The script builds into `build/DerivedData`, checks
+that the app is signed by a team (not ad hoc) with the bundle ID `dev.local.IntuosDriver`, and copies it to
+`./IntuosDriver.app` (ignored by git). Run that copy or move it to `/Applications`.
+
+Why the signature matters: macOS ties the Accessibility permission to it. A build with signing turned off (for example
+`CODE_SIGNING_ALLOWED=NO`) or signed ad hoc (`CODE_SIGN_IDENTITY=-`) looks like a different, unapproved app, so
+macOS silently drops the events it posts: it works when run from Xcode but does nothing on its own. The script refuses
+such a build. After a change of signing identity, remove the old *IntuosDriver* entry under Accessibility (or run
+`tccutil reset Accessibility dev.local.IntuosDriver`) and turn it on again.
 
 The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen). After
 editing `project.yml`, run `xcodegen` and commit both files.

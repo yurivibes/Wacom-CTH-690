@@ -50,6 +50,10 @@ the system.
   `AppDelegate` calls `reapplyMode()` two seconds after `NSWorkspace.didWakeNotification`.
 - Plug and unplug are handled by the manager's matching and removal callbacks; `onConnectionChange` updates the icon.
 - Everything is scheduled on the main run loop, so the whole app is single-threaded: no locks are needed.
+- The manager is scheduled in the run loop's **common modes**, not only the default mode. While a menu is open
+  (including the app's own status menu, clicked with the pen) the main run loop runs in event-tracking mode; with the
+  default mode alone the pen reports would stop and the pen could never close the menu. The Accessibility polling
+  timer in `AppDelegate` is added to the common modes for the same reason.
 
 ### WacomProtocol (decoding)
 

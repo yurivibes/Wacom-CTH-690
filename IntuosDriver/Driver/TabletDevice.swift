@@ -28,7 +28,9 @@ final class TabletDevice {
         IOHIDManagerRegisterDeviceRemovalCallback(manager, { ctx, _, _, dev in
             Unmanaged<TabletDevice>.fromOpaque(ctx!).takeUnretainedValue().detach(dev)
         }, me)
-        IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue)
+        // Common modes, not default: while a menu is open (e.g. our own status menu) the main run loop runs in
+        // event-tracking mode. In default mode alone, pen reports would stop and the pen could never close the menu.
+        IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
         // Opening the manager can report "not permitted" for interfaces we never match; devices are opened one by one.
         IOHIDManagerOpen(manager, IOOptionBits(kIOHIDOptionsTypeNone))
     }

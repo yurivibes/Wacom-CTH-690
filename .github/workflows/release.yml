@@ -1,0 +1,32 @@
+name: Release
+
+# Tags a version and writes a GitHub release from the Conventional Commits on main
+# (feat: -> minor, fix: -> patch, "BREAKING CHANGE:" footer or "!" -> major).
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write       # create the tag and the release
+  issues: write         # comment on issues fixed by the release
+  pull-requests: write  # comment on pull requests included in the release
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # semantic-release needs the full history and tags
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx --yes semantic-release@26
