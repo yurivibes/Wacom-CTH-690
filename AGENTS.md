@@ -75,5 +75,13 @@ Turn representative lines into unit tests.
 
 ## Hosting and workflow
 
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `feat: …`, `fix: …`, `docs: …`,
+  `build: …`, `ci: …`, `refactor: …`, `test: …`, `chore: …`; a `!` after the type or a `BREAKING CHANGE:` footer marks
+  a breaking change. [semantic-release](https://semantic-release.gitbook.io/) (`.releaserc.json`,
+  `.github/workflows/release.yml`) reads the commits that land on `main` and creates the version tag (`vX.Y.Z`) and a
+  GitHub release: `feat` → minor, `fix` → patch, breaking → major, other types → no release.
+- Merge pull requests with a merge commit or rebase so each conventional commit reaches `main`. When squashing, the
+  PR title becomes the commit message, so it must follow the same format.
+
 - Work on a feature branch and open a pull request against `main`. Do not push to `main` directly.
 - PR descriptions state what changed, what was tested (unit tests and by hand), and the docs updated.
