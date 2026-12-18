@@ -18,11 +18,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updateIcon()
 
         trusted = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
-        Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+        let axTimer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
             guard let self else { return }
             let t = AXIsProcessTrusted()
             if t != self.trusted { self.trusted = t; self.updateIcon() }
         }
+        RunLoop.main.add(axTimer, forMode: .common)
 
         tablet.onPenReport = { [weak self] bytes in
             guard let self, self.trusted else { return }
