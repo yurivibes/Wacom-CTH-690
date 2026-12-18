@@ -29,6 +29,10 @@ xcrun xctest build/Build/Products/Debug/IntuosDriverTests.xctest
 - `CODE_SIGN_IDENTITY=-` signs ad hoc so builds work without a team (for example over SSH or in CI).
 - On a headless or SSH session `xcodebuild ... test` can hang because the test runner never reports back; use
   `build-for-testing` followed by `xcrun xctest` as above.
+- To run the app outside Xcode, build it with `scripts/build-app.sh` (needs a team: `DEVELOPMENT_TEAM=...` or one
+  chosen in Xcode). It produces `./IntuosDriver.app` (ignored by git) and fails if the app is not signed by a team.
+  Ad hoc builds are fine for tests, but the Accessibility permission does not apply to them, so the driver posts no
+  events when started on its own.
 - A change is ready when the build has no errors or warnings in this project's Swift files and all tests pass.
 - Unit tests cannot cover posting events or the HID connection. For changes to `TabletDevice`, `EventPoster` or the
   app, also test by hand with the tablet: hover, draw with light and hard pressure in a drawing app, both side
